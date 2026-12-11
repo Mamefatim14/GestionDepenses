@@ -1,0 +1,36 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using GestionDepenses.Models;
+namespace GestionDepenses.Services
+{
+    public class GestionnaireDepenses
+    {
+        public List<Depense> Depenses { get; set; } = new List<Depense>();
+        public void AjouterDepense(Depense depense)
+        {
+            Depenses.Add(depense);
+        }
+    public void SupprimerDepense(int index)
+        {
+            if (index >= 0 && index < Depenses.Count)
+            {
+                Depenses.RemoveAt(index);
+            }
+        }
+    public void ModifierDepense(int index, Depense nouvelleDepense)
+        {
+            if (index >= 0 && index < Depenses.Count)
+            {
+                Depenses[index] = nouvelleDepense;
+            }
+        }
+    public void AfficherDepenses()
+        {
+            foreach (var depense in Depenses)
+            {
+                Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+            }
+        }
+    }
+}
