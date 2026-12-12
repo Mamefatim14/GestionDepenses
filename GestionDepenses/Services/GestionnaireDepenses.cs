@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Linq;
 using GestionDepenses.Models;
+using GestionDepenses.Events;
 
 namespace GestionDepenses.Services
 {
@@ -10,9 +11,14 @@ namespace GestionDepenses.Services
     {
         public List<Depense> Depenses { get; set; } = new List<Depense>();
 
+        public double BudgetMaximum { get; set; } = 2000;
+
+        public event EventHandler<BudgetDepasseEventArgs>? BudgetDepasse;
+
         public void AjouterDepense(Depense depense)
         {
             Depenses.Add(depense);
+            VerifierBudget();
         }
 
         public void SupprimerDepense(int index)
@@ -28,6 +34,7 @@ namespace GestionDepenses.Services
             if (index >= 0 && index < Depenses.Count)
             {
                 Depenses[index] = nouvelleDepense;
+                VerifierBudget();
             }
         }
 
@@ -111,6 +118,17 @@ namespace GestionDepenses.Services
                 .ToList();
 
             return resultat;
+        }
+
+        public void VerifierBudget()
+        {
+            double total = CalculerTotal();
+
+            if (total > BudgetMaximum)
+            {
+                BudgetDepasse?.Invoke(this,
+                    new BudgetDepasseEventArgs(BudgetMaximum, total));
+            }
         }
     }
 }
