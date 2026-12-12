@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using GestionDepenses.Models;
 using GestionDepenses.Services;
 
@@ -58,9 +57,10 @@ namespace GestionDepenses
                         nouvelleDepense.Montant = Convert.ToDouble(Console.ReadLine());
                         Console.Write("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre): ");
                         nouvelleDepense.Categorie = (CategorieDepenses)Convert.ToInt32(Console.ReadLine());
-                        nouvelleDepense.Date = DateTime.Now;
+                        Console.Write("Date: ");
+                        nouvelleDepense.Date = Convert.ToDateTime(Console.ReadLine());
                         Console.Write("Description: ");
-                        nouvelleDepense.Description = Console.ReadLine();
+                        nouvelleDepense.Description = Console.ReadLine() ?? "";
                         gestionnaire.AjouterDepense(nouvelleDepense);
                         break;
 
@@ -72,9 +72,10 @@ namespace GestionDepenses
                         depenseModifiee.Montant = Convert.ToDouble(Console.ReadLine());
                         Console.Write("Nouvelle catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre): ");
                         depenseModifiee.Categorie = (CategorieDepenses)Convert.ToInt32(Console.ReadLine());
-                        depenseModifiee.Date = DateTime.Now;
+                        Console.Write("Nouvelle date: ");
+                        depenseModifiee.Date = Convert.ToDateTime(Console.ReadLine());
                         Console.Write("Nouvelle description: ");
-                        depenseModifiee.Description = Console.ReadLine();
+                        depenseModifiee.Description = Console.ReadLine() ?? "";
                         gestionnaire.ModifierDepense(indexAModifier, depenseModifiee);
                         break;
 
