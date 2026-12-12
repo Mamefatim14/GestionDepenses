@@ -56,5 +56,35 @@ namespace GestionDepenses.Services
 
             return resultat;
         }
+
+        public double CalculerTotal()
+        {
+            return Depenses.Select(d => d.Montant).Sum();
+        }
+
+        public double CalculerMoyenne()
+        {
+            if (Depenses.Count == 0)
+            {
+                return 0;
+            }
+
+            return Depenses.Select(d => d.Montant).Average();
+        }
+
+        public double CalculerMaximum()
+        {
+            if (Depenses.Count == 0)
+            {
+                return 0;
+            }
+
+            return Depenses.Select(d => d.Montant).Max();
+        }
+
+        public int NombreDepenses()
+        {
+            return Depenses.Count;
+        }
     }
 }
