@@ -42,7 +42,9 @@ namespace GestionDepenses
                 Console.WriteLine("2. Modifier une dépense");
                 Console.WriteLine("3. Supprimer une dépense");
                 Console.WriteLine("4. Lister les dépenses");
-                Console.WriteLine("5. Quitter l'application");
+                Console.WriteLine("5. Filtrer les dépenses");
+                Console.WriteLine("6. Rechercher une dépense");
+                Console.WriteLine("7. Quitter l'application");
                 Console.Write("Choix : ");
 
                 choix = int.Parse(Console.ReadLine());
@@ -98,6 +100,31 @@ namespace GestionDepenses
                         break;
 
                     case 5:
+                        Console.Write("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
+
+                        CategorieDepenses categorie = (CategorieDepenses)int.Parse(Console.ReadLine());
+
+                        var depensesFiltrees = gestionnaire.FiltrerDepenses(categorie);
+
+                        foreach (var depense in depensesFiltrees)
+                        {
+                            Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+                        }
+                        break;
+
+                    case 6:
+                        Console.Write("Description à rechercher : ");
+                        string description = Console.ReadLine();
+
+                        var depensesRecherchees = gestionnaire.RechercherDepenses(description);
+
+                        foreach (var depense in depensesRecherchees)
+                        {
+                            Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+                        }
+                        break;
+
+                    case 7:
                         Console.WriteLine("Au revoir !");
                         break;
 
@@ -106,7 +133,7 @@ namespace GestionDepenses
                         break;
                 }
 
-            } while (choix != 5);
+            } while (choix != 7);
         }
     }
 }
