@@ -1,6 +1,7 @@
 ﻿using System;
 using GestionDepenses.Models;
 using GestionDepenses.Services;
+using GestionDepenses.Events;
 
 namespace GestionDepenses
 {
@@ -15,7 +16,8 @@ namespace GestionDepenses
 
             GestionnaireDepenses gestionnaire = new GestionnaireDepenses();
 
-            double budgetMaximum = 2000;
+            gestionnaire.BudgetMaximum = 2000;
+            gestionnaire.BudgetDepasse += AfficherAlerteBudget;
 
             Depense depense1 = new Depense();
             depense1.Montant = 50.0;
@@ -132,7 +134,7 @@ namespace GestionDepenses
                     case 7:
                         Console.WriteLine("Rapport général des dépenses");
                         Console.WriteLine($"Utilisateur : {utilisateur.Prenom} {utilisateur.Nom}");
-                        Console.WriteLine($"Budget maximum : {budgetMaximum} $");
+                        Console.WriteLine($"Budget maximum : {gestionnaire.BudgetMaximum} $");
                         Console.WriteLine($"Nombre de dépenses : {gestionnaire.NombreDepenses()}");
                         Console.WriteLine($"Total des dépenses : {gestionnaire.CalculerTotal()} $");
                         Console.WriteLine($"Moyenne des dépenses : {gestionnaire.CalculerMoyenne()} $");
@@ -146,7 +148,7 @@ namespace GestionDepenses
                         Console.WriteLine($"Loisirs : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Loisirs)} $");
                         Console.WriteLine($"Autre : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Autre)} $");
 
-                        Console.WriteLine($"Budget restant : {budgetMaximum - gestionnaire.CalculerTotal()} $");
+                        Console.WriteLine($"Budget restant : {gestionnaire.BudgetMaximum - gestionnaire.CalculerTotal()} $");
                         break;
 
                     case 8:
@@ -189,6 +191,14 @@ namespace GestionDepenses
                 }
 
             } while (choix != 10);
+        }
+
+        static void AfficherAlerteBudget(object? sender, BudgetDepasseEventArgs e)
+        {
+            Console.WriteLine("Attention ! Budget dépassé !");
+            Console.WriteLine($"Budget maximum : {e.BudgetMaximum} $");
+            Console.WriteLine($"Total des dépenses : {e.TotalDepenses} $");
+            Console.WriteLine($"Dépassement : {e.Depassement} $");
         }
     }
 }
