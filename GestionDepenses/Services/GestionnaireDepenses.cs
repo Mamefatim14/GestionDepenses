@@ -86,5 +86,13 @@ namespace GestionDepenses.Services
         {
             return Depenses.Count;
         }
+
+        public double CalculerTotalCategorie(CategorieDepenses categorie)
+        {
+            return Depenses
+                .Where(d => d.Categorie == categorie)
+                .Select(d => d.Montant)
+                .Sum();
+        }
     }
 }
