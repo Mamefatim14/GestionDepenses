@@ -33,21 +33,16 @@ namespace GestionDepenses.Services
 
         public void AfficherDepenses()
         {
-            Action<Depense> afficher = d =>
-                Console.WriteLine($"Montant: {d.Montant}, Catégorie: {d.Categorie}, Date: {d.Date}, Description: {d.Description}");
-
             foreach (var depense in Depenses)
             {
-                afficher(depense);
+                Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
             }
         }
 
         public List<Depense> FiltrerDepenses(CategorieDepenses categorie)
         {
-            Func<Depense, bool> filtre = d => d.Categorie == categorie;
-
             var resultat = Depenses
-                .Where(filtre)
+                .Where(d => d.Categorie == categorie)
                 .ToList();
 
             return resultat;
@@ -55,10 +50,8 @@ namespace GestionDepenses.Services
 
         public List<Depense> RechercherDepenses(string description)
         {
-            Predicate<Depense> recherche = d => d.Description.StartsWith(description);
-
             var resultat = Depenses
-                .Where(d => recherche(d))
+                .Where(d => d.Description.StartsWith(description))
                 .ToList();
 
             return resultat;
@@ -66,9 +59,7 @@ namespace GestionDepenses.Services
 
         public double CalculerTotal()
         {
-            Func<Depense, double> montant = d => d.Montant;
-
-            return Depenses.Select(montant).Sum();
+            return Depenses.Select(d => d.Montant).Sum();
         }
 
         public double CalculerMoyenne()
@@ -102,6 +93,24 @@ namespace GestionDepenses.Services
                 .Where(d => d.Categorie == categorie)
                 .Select(d => d.Montant)
                 .Sum();
+        }
+
+        public List<Depense> FiltrerParPeriode(DateTime debut, DateTime fin)
+        {
+            var resultat = Depenses
+                .Where(d => d.Date >= debut && d.Date <= fin)
+                .ToList();
+
+            return resultat;
+        }
+
+        public List<Depense> FiltrerParMontant(double minimum, double maximum)
+        {
+            var resultat = Depenses
+                .Where(d => d.Montant >= minimum && d.Montant <= maximum)
+                .ToList();
+
+            return resultat;
         }
     }
 }

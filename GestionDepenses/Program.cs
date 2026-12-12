@@ -47,7 +47,9 @@ namespace GestionDepenses
                 Console.WriteLine("5. Filtrer les dépenses");
                 Console.WriteLine("6. Rechercher une dépense");
                 Console.WriteLine("7. Afficher le rapport général");
-                Console.WriteLine("8. Quitter l'application");
+                Console.WriteLine("8. Filtrer par période");
+                Console.WriteLine("9. Filtrer par montant");
+                Console.WriteLine("10. Quitter l'application");
                 Console.Write("Choix : ");
 
                 choix = int.Parse(Console.ReadLine());
@@ -148,6 +150,36 @@ namespace GestionDepenses
                         break;
 
                     case 8:
+                        Console.Write("Date de début : ");
+                        DateTime debut = DateTime.Parse(Console.ReadLine());
+
+                        Console.Write("Date de fin : ");
+                        DateTime fin = DateTime.Parse(Console.ReadLine());
+
+                        var depensesPeriode = gestionnaire.FiltrerParPeriode(debut, fin);
+
+                        foreach (var depense in depensesPeriode)
+                        {
+                            Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+                        }
+                        break;
+
+                    case 9:
+                        Console.Write("Montant minimum : ");
+                        double minimum = double.Parse(Console.ReadLine());
+
+                        Console.Write("Montant maximum : ");
+                        double maximum = double.Parse(Console.ReadLine());
+
+                        var depensesMontant = gestionnaire.FiltrerParMontant(minimum, maximum);
+
+                        foreach (var depense in depensesMontant)
+                        {
+                            Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+                        }
+                        break;
+
+                    case 10:
                         Console.WriteLine("Au revoir !");
                         break;
 
@@ -156,7 +188,7 @@ namespace GestionDepenses
                         break;
                 }
 
-            } while (choix != 8);
+            } while (choix != 10);
         }
     }
 }
