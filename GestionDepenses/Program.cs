@@ -8,12 +8,10 @@ namespace GestionDepenses
     {
         static void Main(string[] args)
         {
-            Utilisateur utilisateur = new Utilisateur
-            {
-                Nom = "Dione",
-                Prenom = "Fatou",
-                Email = "fatou.dione@example.com"
-            };
+            Utilisateur utilisateur = new Utilisateur();
+            utilisateur.Nom = "Dione";
+            utilisateur.Prenom = "Fatou";
+            utilisateur.Email = "fatou.dione@example.com";
 
             GestionnaireDepenses gestionnaire = new GestionnaireDepenses();
 
@@ -44,44 +42,54 @@ namespace GestionDepenses
                 Console.WriteLine("2. Modifier une dépense");
                 Console.WriteLine("3. Supprimer une dépense");
                 Console.WriteLine("4. Lister les dépenses");
-                Console.WriteLine("5. Quitter l’application");
+                Console.WriteLine("5. Quitter l'application");
                 Console.Write("Choix : ");
 
-                choix = Convert.ToInt32(Console.ReadLine());
+                choix = int.Parse(Console.ReadLine());
 
                 switch (choix)
                 {
                     case 1:
                         Depense nouvelleDepense = new Depense();
-                        Console.Write("Montant: ");
-                        nouvelleDepense.Montant = Convert.ToDouble(Console.ReadLine());
-                        Console.Write("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre): ");
-                        nouvelleDepense.Categorie = (CategorieDepenses)Convert.ToInt32(Console.ReadLine());
-                        Console.Write("Date: ");
-                        nouvelleDepense.Date = Convert.ToDateTime(Console.ReadLine());
-                        Console.Write("Description: ");
-                        nouvelleDepense.Description = Console.ReadLine() ?? "";
+
+                        Console.Write("Montant : ");
+                        nouvelleDepense.Montant = double.Parse(Console.ReadLine());
+
+                        Console.Write("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
+                        nouvelleDepense.Categorie = (CategorieDepenses)int.Parse(Console.ReadLine());
+
+                        nouvelleDepense.Date = DateTime.Now;
+
+                        Console.Write("Description : ");
+                        nouvelleDepense.Description = Console.ReadLine();
+
                         gestionnaire.AjouterDepense(nouvelleDepense);
                         break;
 
                     case 2:
-                        Console.Write("Index de la dépense à modifier: ");
-                        int indexAModifier = Convert.ToInt32(Console.ReadLine());
+                        Console.Write("Index de la dépense à modifier : ");
+                        int indexAModifier = int.Parse(Console.ReadLine());
+
                         Depense depenseModifiee = new Depense();
-                        Console.Write("Nouveau montant: ");
-                        depenseModifiee.Montant = Convert.ToDouble(Console.ReadLine());
-                        Console.Write("Nouvelle catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre): ");
-                        depenseModifiee.Categorie = (CategorieDepenses)Convert.ToInt32(Console.ReadLine());
-                        Console.Write("Nouvelle date: ");
-                        depenseModifiee.Date = Convert.ToDateTime(Console.ReadLine());
-                        Console.Write("Nouvelle description: ");
-                        depenseModifiee.Description = Console.ReadLine() ?? "";
+
+                        Console.Write("Nouveau montant : ");
+                        depenseModifiee.Montant = double.Parse(Console.ReadLine());
+
+                        Console.Write("Nouvelle catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
+                        depenseModifiee.Categorie = (CategorieDepenses)int.Parse(Console.ReadLine());
+
+                        depenseModifiee.Date = DateTime.Now;
+
+                        Console.Write("Nouvelle description : ");
+                        depenseModifiee.Description = Console.ReadLine();
+
                         gestionnaire.ModifierDepense(indexAModifier, depenseModifiee);
                         break;
 
                     case 3:
-                        Console.Write("Index de la dépense à supprimer: ");
-                        int indexASupprimer = Convert.ToInt32(Console.ReadLine());
+                        Console.Write("Index de la dépense à supprimer : ");
+                        int indexASupprimer = int.Parse(Console.ReadLine());
+
                         gestionnaire.SupprimerDepense(indexASupprimer);
                         break;
 
@@ -90,11 +98,11 @@ namespace GestionDepenses
                         break;
 
                     case 5:
-                        Console.WriteLine("Au revoir!");
+                        Console.WriteLine("Au revoir !");
                         break;
 
                     default:
-                        Console.WriteLine("Option invalide. Veuillez réessayer.");
+                        Console.WriteLine("Option invalide.");
                         break;
                 }
 
