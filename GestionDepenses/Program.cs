@@ -15,6 +15,8 @@ namespace GestionDepenses
 
             GestionnaireDepenses gestionnaire = new GestionnaireDepenses();
 
+            double budgetMaximum = 2000;
+
             Depense depense1 = new Depense();
             depense1.Montant = 50.0;
             depense1.Categorie = CategorieDepenses.Alimentation;
@@ -44,7 +46,8 @@ namespace GestionDepenses
                 Console.WriteLine("4. Lister les dépenses");
                 Console.WriteLine("5. Filtrer les dépenses");
                 Console.WriteLine("6. Rechercher une dépense");
-                Console.WriteLine("7. Quitter l'application");
+                Console.WriteLine("7. Afficher le rapport général");
+                Console.WriteLine("8. Quitter l'application");
                 Console.Write("Choix : ");
 
                 choix = int.Parse(Console.ReadLine());
@@ -125,6 +128,26 @@ namespace GestionDepenses
                         break;
 
                     case 7:
+                        Console.WriteLine("Rapport général des dépenses");
+                        Console.WriteLine($"Utilisateur : {utilisateur.Prenom} {utilisateur.Nom}");
+                        Console.WriteLine($"Budget maximum : {budgetMaximum} $");
+                        Console.WriteLine($"Nombre de dépenses : {gestionnaire.NombreDepenses()}");
+                        Console.WriteLine($"Total des dépenses : {gestionnaire.CalculerTotal()} $");
+                        Console.WriteLine($"Moyenne des dépenses : {gestionnaire.CalculerMoyenne()} $");
+                        Console.WriteLine($"Dépense maximale : {gestionnaire.CalculerMaximum()} $");
+
+                        Console.WriteLine("Répartition par catégorie :");
+
+                        Console.WriteLine($"Alimentation : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Alimentation)} $");
+                        Console.WriteLine($"Logement : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Logement)} $");
+                        Console.WriteLine($"Transport : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Transport)} $");
+                        Console.WriteLine($"Loisirs : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Loisirs)} $");
+                        Console.WriteLine($"Autre : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Autre)} $");
+
+                        Console.WriteLine($"Budget restant : {budgetMaximum - gestionnaire.CalculerTotal()} $");
+                        break;
+
+                    case 8:
                         Console.WriteLine("Au revoir !");
                         break;
 
@@ -133,7 +156,7 @@ namespace GestionDepenses
                         break;
                 }
 
-            } while (choix != 7);
+            } while (choix != 8);
         }
     }
 }
