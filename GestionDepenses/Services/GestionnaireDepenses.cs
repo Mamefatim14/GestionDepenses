@@ -40,19 +40,17 @@ namespace GestionDepenses.Services
 
         public void AfficherDepenses()
         {
-            foreach (var depense in Depenses)
-            {
+            Action<Depense> afficher = depense =>
                 Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
-            }
+
+            Depenses.ForEach(afficher);
         }
 
         public List<Depense> FiltrerDepenses(CategorieDepenses categorie)
         {
-            var resultat = Depenses
-                .Where(d => d.Categorie == categorie)
-                .ToList();
+            Predicate<Depense> condition = d => d.Categorie == categorie;
 
-            return resultat;
+            return Depenses.FindAll(condition);
         }
 
         public List<Depense> RechercherDepenses(string description)
@@ -66,7 +64,9 @@ namespace GestionDepenses.Services
 
         public double CalculerTotal()
         {
-            return Depenses.Select(d => d.Montant).Sum();
+            Func<Depense, double> obtenirMontant = d => d.Montant;
+
+            return Depenses.Select(obtenirMontant).Sum();
         }
 
         public double CalculerMoyenne()
