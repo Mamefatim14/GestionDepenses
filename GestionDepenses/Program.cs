@@ -290,9 +290,9 @@ namespace GestionDepenses
                             Console.Write("Nouveau budget maximal : ");
                             double nouveauBudget = double.Parse(Console.ReadLine() ?? "");
 
-                            if (!double.IsFinite(nouveauBudget) || nouveauBudget <= 0)
+                            if (nouveauBudget <= 0)
                             {
-                                throw new ArgumentException("Le budget doit être positif et fini.");
+                                throw new ArgumentException("Le budget doit être positif.");
                             }
 
                             gestionnaire.BudgetMaximum = nouveauBudget;
