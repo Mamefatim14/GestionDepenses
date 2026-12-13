@@ -116,7 +116,9 @@ namespace GestionDepenses
                             }
 
                             nouvelleDepense.Categorie = (CategorieDepenses)categorieAjout;
-                            nouvelleDepense.Date = DateTime.Now;
+
+                            Console.Write("Date de la dépense (AAAA-MM-JJ) : ");
+                            nouvelleDepense.Date = DateTime.Parse(Console.ReadLine() ?? "");
 
                             Console.Write("Description : ");
                             nouvelleDepense.Description = Console.ReadLine() ?? "";
@@ -153,7 +155,9 @@ namespace GestionDepenses
                             }
 
                             depenseModifiee.Categorie = (CategorieDepenses)categorieModification;
-                            depenseModifiee.Date = DateTime.Now;
+
+                            Console.Write("Nouvelle date (AAAA-MM-JJ) : ");
+                            depenseModifiee.Date = DateTime.Parse(Console.ReadLine() ?? "");
 
                             Console.Write("Nouvelle description : ");
                             depenseModifiee.Description = Console.ReadLine() ?? "";
@@ -230,16 +234,19 @@ namespace GestionDepenses
                             break;
 
                         case 8:
-                            Console.Write("Date de début : ");
+                            Console.Write("Date de début (AAAA-MM-JJ) : ");
                             DateTime debut = DateTime.Parse(Console.ReadLine() ?? "");
 
-                            Console.Write("Date de fin : ");
+                            Console.Write("Date de fin (AAAA-MM-JJ) : ");
                             DateTime fin = DateTime.Parse(Console.ReadLine() ?? "");
 
-                            if (debut > fin)
+                            if (debut.Date > fin.Date)
                             {
                                 throw new ArgumentException("La date de début doit précéder la date de fin.");
                             }
+
+                            debut = debut.Date;
+                            fin = fin.Date.AddDays(1).AddTicks(-1);
 
                             var depensesPeriode = gestionnaire.FiltrerParPeriode(debut, fin);
 
