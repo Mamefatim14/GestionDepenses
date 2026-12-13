@@ -4,11 +4,11 @@ namespace GestionDepenses.Events
 {
     public class BudgetDepasseEventArgs : EventArgs
     {
-        public double BudgetMaximum { get; set; }
+        public double BudgetMaximum { get; }
 
-        public double TotalDepenses { get; set; }
+        public double TotalDepenses { get; }
 
-        public double Depassement { get; set; }
+        public double Depassement { get; }
 
         public BudgetDepasseEventArgs(double budgetMaximum, double totalDepenses)
         {
