@@ -22,45 +22,57 @@ namespace GestionDepenses
             gestionnaire.BudgetMaximum = 2000;
             gestionnaire.BudgetDepasse += AfficherAlerteBudget;
 
-            if (File.Exists("depenses.json"))
+            try
             {
-                string contenu = File.ReadAllText("depenses.json");
-
-                DonneesApplication? donneesApplication =
-                    JsonSerializer.Deserialize<DonneesApplication>(contenu);
-
-                if (donneesApplication != null)
+                if (File.Exists("depenses.json"))
                 {
-                    utilisateur = donneesApplication.Utilisateur;
-                    gestionnaire.BudgetMaximum = donneesApplication.Budget;
-                    gestionnaire.Depenses = donneesApplication.Depenses;
+                    string contenu = File.ReadAllText("depenses.json");
 
-                    Console.WriteLine("Données chargées avec succès.");
+                    DonneesApplication? donneesApplication =
+                        JsonSerializer.Deserialize<DonneesApplication>(contenu);
+
+                    if (donneesApplication != null)
+                    {
+                        utilisateur = donneesApplication.Utilisateur;
+                        gestionnaire.BudgetMaximum = donneesApplication.Budget;
+                        gestionnaire.Depenses = donneesApplication.Depenses;
+
+                        Console.WriteLine("Données chargées avec succès.");
+                    }
+                    else
+                    {
+                        throw new Exception("Données invalides.");
+                    }
+                }
+                else
+                {
+                    Depense depense1 = new Depense();
+                    depense1.Montant = 50.0;
+                    depense1.Categorie = CategorieDepenses.Alimentation;
+                    depense1.Date = DateTime.Now;
+                    depense1.Description = "Achat de nourriture";
+
+                    Depense depense2 = new Depense();
+                    depense2.Montant = 100.0;
+                    depense2.Categorie = CategorieDepenses.Logement;
+                    depense2.Date = DateTime.Now;
+                    depense2.Description = "Loyer du mois";
+
+                    gestionnaire.AjouterDepense(depense1);
+                    gestionnaire.AjouterDepense(depense2);
                 }
             }
-            else
+            catch (Exception e)
             {
-                Depense depense1 = new Depense();
-                depense1.Montant = 50.0;
-                depense1.Categorie = CategorieDepenses.Alimentation;
-                depense1.Date = DateTime.Now;
-                depense1.Description = "Achat de nourriture";
-
-                Depense depense2 = new Depense();
-                depense2.Montant = 100.0;
-                depense2.Categorie = CategorieDepenses.Logement;
-                depense2.Date = DateTime.Now;
-                depense2.Description = "Loyer du mois";
-
-                gestionnaire.AjouterDepense(depense1);
-                gestionnaire.AjouterDepense(depense2);
+                Console.WriteLine($"Erreur de chargement : {e.Message}");
+                return;
             }
 
             Console.WriteLine($"Dépenses de {utilisateur.Prenom} {utilisateur.Nom}:");
 
             gestionnaire.AfficherDepenses();
 
-            int choix;
+            int choix = 0;
 
             do
             {
@@ -77,145 +89,209 @@ namespace GestionDepenses
                 Console.WriteLine("11. Quitter l'application");
                 Console.Write("Choix : ");
 
-                choix = int.Parse(Console.ReadLine());
-
-                switch (choix)
+                try
                 {
-                    case 1:
-                        Depense nouvelleDepense = new Depense();
+                    choix = int.Parse(Console.ReadLine() ?? "");
 
-                        Console.Write("Montant : ");
-                        nouvelleDepense.Montant = double.Parse(Console.ReadLine());
+                    switch (choix)
+                    {
+                        case 1:
+                            Depense nouvelleDepense = new Depense();
 
-                        Console.Write("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
-                        nouvelleDepense.Categorie = (CategorieDepenses)int.Parse(Console.ReadLine());
+                            Console.Write("Montant : ");
+                            nouvelleDepense.Montant = double.Parse(Console.ReadLine() ?? "");
 
-                        nouvelleDepense.Date = DateTime.Now;
+                            if (nouvelleDepense.Montant <= 0)
+                            {
+                                throw new ArgumentException("Le montant doit être positif.");
+                            }
 
-                        Console.Write("Description : ");
-                        nouvelleDepense.Description = Console.ReadLine();
+                            Console.Write("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
 
-                        gestionnaire.AjouterDepense(nouvelleDepense);
-                        break;
+                            int categorieAjout = int.Parse(Console.ReadLine() ?? "");
 
-                    case 2:
-                        Console.Write("Index de la dépense à modifier : ");
-                        int indexAModifier = int.Parse(Console.ReadLine());
+                            if (categorieAjout < 0 || categorieAjout > 4)
+                            {
+                                throw new ArgumentException("Catégorie invalide.");
+                            }
 
-                        Depense depenseModifiee = new Depense();
+                            nouvelleDepense.Categorie = (CategorieDepenses)categorieAjout;
+                            nouvelleDepense.Date = DateTime.Now;
 
-                        Console.Write("Nouveau montant : ");
-                        depenseModifiee.Montant = double.Parse(Console.ReadLine());
+                            Console.Write("Description : ");
+                            nouvelleDepense.Description = Console.ReadLine() ?? "";
 
-                        Console.Write("Nouvelle catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
-                        depenseModifiee.Categorie = (CategorieDepenses)int.Parse(Console.ReadLine());
+                            gestionnaire.AjouterDepense(nouvelleDepense);
+                            break;
 
-                        depenseModifiee.Date = DateTime.Now;
+                        case 2:
+                            Console.Write("Index de la dépense à modifier : ");
+                            int indexAModifier = int.Parse(Console.ReadLine() ?? "");
 
-                        Console.Write("Nouvelle description : ");
-                        depenseModifiee.Description = Console.ReadLine();
+                            if (indexAModifier < 0 || indexAModifier >= gestionnaire.Depenses.Count)
+                            {
+                                throw new ArgumentException("Index invalide.");
+                            }
 
-                        gestionnaire.ModifierDepense(indexAModifier, depenseModifiee);
-                        break;
+                            Depense depenseModifiee = new Depense();
 
-                    case 3:
-                        Console.Write("Index de la dépense à supprimer : ");
-                        int indexASupprimer = int.Parse(Console.ReadLine());
+                            Console.Write("Nouveau montant : ");
+                            depenseModifiee.Montant = double.Parse(Console.ReadLine() ?? "");
 
-                        gestionnaire.SupprimerDepense(indexASupprimer);
-                        break;
+                            if (depenseModifiee.Montant <= 0)
+                            {
+                                throw new ArgumentException("Le montant doit être positif.");
+                            }
 
-                    case 4:
-                        gestionnaire.AfficherDepenses();
-                        break;
+                            Console.Write("Nouvelle catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
 
-                    case 5:
-                        Console.Write("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
+                            int categorieModification = int.Parse(Console.ReadLine() ?? "");
 
-                        CategorieDepenses categorie = (CategorieDepenses)int.Parse(Console.ReadLine());
+                            if (categorieModification < 0 || categorieModification > 4)
+                            {
+                                throw new ArgumentException("Catégorie invalide.");
+                            }
 
-                        var depensesFiltrees = gestionnaire.FiltrerDepenses(categorie);
+                            depenseModifiee.Categorie = (CategorieDepenses)categorieModification;
+                            depenseModifiee.Date = DateTime.Now;
 
-                        foreach (var depense in depensesFiltrees)
-                        {
-                            Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
-                        }
-                        break;
+                            Console.Write("Nouvelle description : ");
+                            depenseModifiee.Description = Console.ReadLine() ?? "";
 
-                    case 6:
-                        Console.Write("Description à rechercher : ");
-                        string description = Console.ReadLine();
+                            gestionnaire.ModifierDepense(indexAModifier, depenseModifiee);
+                            break;
 
-                        var depensesRecherchees = gestionnaire.RechercherDepenses(description);
+                        case 3:
+                            Console.Write("Index de la dépense à supprimer : ");
+                            int indexASupprimer = int.Parse(Console.ReadLine() ?? "");
 
-                        foreach (var depense in depensesRecherchees)
-                        {
-                            Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
-                        }
-                        break;
+                            if (indexASupprimer < 0 || indexASupprimer >= gestionnaire.Depenses.Count)
+                            {
+                                throw new ArgumentException("Index invalide.");
+                            }
 
-                    case 7:
-                        Console.WriteLine("Rapport général des dépenses");
-                        Console.WriteLine($"Utilisateur : {utilisateur.Prenom} {utilisateur.Nom}");
-                        Console.WriteLine($"Budget maximum : {gestionnaire.BudgetMaximum} $");
-                        Console.WriteLine($"Nombre de dépenses : {gestionnaire.NombreDepenses()}");
-                        Console.WriteLine($"Total des dépenses : {gestionnaire.CalculerTotal()} $");
-                        Console.WriteLine($"Moyenne des dépenses : {gestionnaire.CalculerMoyenne()} $");
-                        Console.WriteLine($"Dépense maximale : {gestionnaire.CalculerMaximum()} $");
+                            gestionnaire.SupprimerDepense(indexASupprimer);
+                            break;
 
-                        Console.WriteLine("Répartition par catégorie :");
+                        case 4:
+                            gestionnaire.AfficherDepenses();
+                            break;
 
-                        Console.WriteLine($"Alimentation : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Alimentation)} $");
-                        Console.WriteLine($"Logement : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Logement)} $");
-                        Console.WriteLine($"Transport : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Transport)} $");
-                        Console.WriteLine($"Loisirs : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Loisirs)} $");
-                        Console.WriteLine($"Autre : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Autre)} $");
+                        case 5:
+                            Console.Write("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
 
-                        Console.WriteLine($"Budget restant : {gestionnaire.BudgetMaximum - gestionnaire.CalculerTotal()} $");
-                        break;
+                            int categorieFiltre = int.Parse(Console.ReadLine() ?? "");
 
-                    case 8:
-                        Console.Write("Date de début : ");
-                        DateTime debut = DateTime.Parse(Console.ReadLine());
+                            if (categorieFiltre < 0 || categorieFiltre > 4)
+                            {
+                                throw new ArgumentException("Catégorie invalide.");
+                            }
 
-                        Console.Write("Date de fin : ");
-                        DateTime fin = DateTime.Parse(Console.ReadLine());
+                            CategorieDepenses categorie = (CategorieDepenses)categorieFiltre;
 
-                        var depensesPeriode = gestionnaire.FiltrerParPeriode(debut, fin);
+                            var depensesFiltrees = gestionnaire.FiltrerDepenses(categorie);
 
-                        foreach (var depense in depensesPeriode)
-                        {
-                            Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
-                        }
-                        break;
+                            foreach (var depense in depensesFiltrees)
+                            {
+                                Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+                            }
+                            break;
 
-                    case 9:
-                        Console.Write("Montant minimum : ");
-                        double minimum = double.Parse(Console.ReadLine());
+                        case 6:
+                            Console.Write("Description à rechercher : ");
+                            string description = Console.ReadLine() ?? "";
 
-                        Console.Write("Montant maximum : ");
-                        double maximum = double.Parse(Console.ReadLine());
+                            var depensesRecherchees = gestionnaire.RechercherDepenses(description);
 
-                        var depensesMontant = gestionnaire.FiltrerParMontant(minimum, maximum);
+                            foreach (var depense in depensesRecherchees)
+                            {
+                                Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+                            }
+                            break;
 
-                        foreach (var depense in depensesMontant)
-                        {
-                            Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
-                        }
-                        break;
+                        case 7:
+                            Console.WriteLine("Rapport général des dépenses");
+                            Console.WriteLine($"Utilisateur : {utilisateur.Prenom} {utilisateur.Nom}");
+                            Console.WriteLine($"Budget maximum : {gestionnaire.BudgetMaximum} $");
+                            Console.WriteLine($"Nombre de dépenses : {gestionnaire.NombreDepenses()}");
+                            Console.WriteLine($"Total des dépenses : {gestionnaire.CalculerTotal()} $");
+                            Console.WriteLine($"Moyenne des dépenses : {gestionnaire.CalculerMoyenne()} $");
+                            Console.WriteLine($"Dépense maximale : {gestionnaire.CalculerMaximum()} $");
 
-                    case 10:
-                        SauvegarderDonnees(utilisateur, gestionnaire);
-                        break;
+                            Console.WriteLine("Répartition par catégorie :");
 
-                    case 11:
-                        SauvegarderDonnees(utilisateur, gestionnaire);
-                        Console.WriteLine("Au revoir !");
-                        break;
+                            Console.WriteLine($"Alimentation : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Alimentation)} $");
+                            Console.WriteLine($"Logement : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Logement)} $");
+                            Console.WriteLine($"Transport : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Transport)} $");
+                            Console.WriteLine($"Loisirs : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Loisirs)} $");
+                            Console.WriteLine($"Autre : {gestionnaire.CalculerTotalCategorie(CategorieDepenses.Autre)} $");
 
-                    default:
-                        Console.WriteLine("Option invalide.");
-                        break;
+                            Console.WriteLine($"Budget restant : {gestionnaire.BudgetMaximum - gestionnaire.CalculerTotal()} $");
+                            break;
+
+                        case 8:
+                            Console.Write("Date de début : ");
+                            DateTime debut = DateTime.Parse(Console.ReadLine() ?? "");
+
+                            Console.Write("Date de fin : ");
+                            DateTime fin = DateTime.Parse(Console.ReadLine() ?? "");
+
+                            if (debut > fin)
+                            {
+                                throw new ArgumentException("La date de début doit précéder la date de fin.");
+                            }
+
+                            var depensesPeriode = gestionnaire.FiltrerParPeriode(debut, fin);
+
+                            foreach (var depense in depensesPeriode)
+                            {
+                                Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+                            }
+                            break;
+
+                        case 9:
+                            Console.Write("Montant minimum : ");
+                            double minimum = double.Parse(Console.ReadLine() ?? "");
+
+                            Console.Write("Montant maximum : ");
+                            double maximum = double.Parse(Console.ReadLine() ?? "");
+
+                            if (minimum < 0 || maximum < minimum)
+                            {
+                                throw new ArgumentException("Intervalle de montants invalide.");
+                            }
+
+                            var depensesMontant = gestionnaire.FiltrerParMontant(minimum, maximum);
+
+                            foreach (var depense in depensesMontant)
+                            {
+                                Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+                            }
+                            break;
+
+                        case 10:
+                            SauvegarderDonnees(utilisateur, gestionnaire);
+                            break;
+
+                        case 11:
+                            SauvegarderDonnees(utilisateur, gestionnaire);
+                            Console.WriteLine("Au revoir !");
+                            break;
+
+                        default:
+                            Console.WriteLine("Option invalide.");
+                            break;
+                    }
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Erreur : saisie incorrecte.");
+                    choix = 0;
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine($"Erreur : {e.Message}");
+                    choix = 0;
                 }
 
             } while (choix != 11);
