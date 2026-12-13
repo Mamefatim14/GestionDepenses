@@ -67,9 +67,15 @@ namespace GestionDepenses.Services
 
         public List<Depense> RechercherDepenses(string description)
         {
-            var resultat = Depenses
-                .Where(d => d.Description.StartsWith(description))
-                .ToList();
+            List<Depense> resultat = new List<Depense>();
+
+            var recherche = Depenses
+                .Where(d => d.Description.StartsWith(description));
+
+            foreach (var depense in recherche)
+            {
+                resultat.Add(depense);
+            }
 
             return resultat;
         }
@@ -140,18 +146,30 @@ namespace GestionDepenses.Services
 
         public List<Depense> FiltrerParPeriode(DateTime debut, DateTime fin)
         {
-            var resultat = Depenses
-                .Where(d => d.Date >= debut && d.Date <= fin)
-                .ToList();
+            List<Depense> resultat = new List<Depense>();
+
+            var recherche = Depenses
+                .Where(d => d.Date >= debut && d.Date <= fin);
+
+            foreach (var depense in recherche)
+            {
+                resultat.Add(depense);
+            }
 
             return resultat;
         }
 
         public List<Depense> FiltrerParMontant(double minimum, double maximum)
         {
-            var resultat = Depenses
-                .Where(d => d.Montant >= minimum && d.Montant <= maximum)
-                .ToList();
+            List<Depense> resultat = new List<Depense>();
+
+            var recherche = Depenses
+                .Where(d => d.Montant >= minimum && d.Montant <= maximum);
+
+            foreach (var depense in recherche)
+            {
+                resultat.Add(depense);
+            }
 
             return resultat;
         }
