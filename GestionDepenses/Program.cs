@@ -22,20 +22,39 @@ namespace GestionDepenses
             gestionnaire.BudgetMaximum = 2000;
             gestionnaire.BudgetDepasse += AfficherAlerteBudget;
 
-            Depense depense1 = new Depense();
-            depense1.Montant = 50.0;
-            depense1.Categorie = CategorieDepenses.Alimentation;
-            depense1.Date = DateTime.Now;
-            depense1.Description = "Achat de nourriture";
+            if (File.Exists("depenses.json"))
+            {
+                string contenu = File.ReadAllText("depenses.json");
 
-            Depense depense2 = new Depense();
-            depense2.Montant = 100.0;
-            depense2.Categorie = CategorieDepenses.Logement;
-            depense2.Date = DateTime.Now;
-            depense2.Description = "Loyer du mois";
+                DonneesApplication? donneesApplication =
+                    JsonSerializer.Deserialize<DonneesApplication>(contenu);
 
-            gestionnaire.AjouterDepense(depense1);
-            gestionnaire.AjouterDepense(depense2);
+                if (donneesApplication != null)
+                {
+                    utilisateur = donneesApplication.Utilisateur;
+                    gestionnaire.BudgetMaximum = donneesApplication.Budget;
+                    gestionnaire.Depenses = donneesApplication.Depenses;
+
+                    Console.WriteLine("Données chargées avec succès.");
+                }
+            }
+            else
+            {
+                Depense depense1 = new Depense();
+                depense1.Montant = 50.0;
+                depense1.Categorie = CategorieDepenses.Alimentation;
+                depense1.Date = DateTime.Now;
+                depense1.Description = "Achat de nourriture";
+
+                Depense depense2 = new Depense();
+                depense2.Montant = 100.0;
+                depense2.Categorie = CategorieDepenses.Logement;
+                depense2.Date = DateTime.Now;
+                depense2.Description = "Loyer du mois";
+
+                gestionnaire.AjouterDepense(depense1);
+                gestionnaire.AjouterDepense(depense2);
+            }
 
             Console.WriteLine($"Dépenses de {utilisateur.Prenom} {utilisateur.Nom}:");
 
