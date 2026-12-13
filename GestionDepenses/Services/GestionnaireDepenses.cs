@@ -78,7 +78,14 @@ namespace GestionDepenses.Services
         {
             Func<Depense, double> obtenirMontant = d => d.Montant;
 
-            return Depenses.Select(obtenirMontant).Sum();
+            double total = 0;
+
+            foreach (var depense in Depenses)
+            {
+                total += obtenirMontant(depense);
+            }
+
+            return total;
         }
 
         public double CalculerMoyenne()
@@ -88,7 +95,7 @@ namespace GestionDepenses.Services
                 return 0;
             }
 
-            return Depenses.Select(d => d.Montant).Average();
+            return CalculerTotal() / Depenses.Count;
         }
 
         public double CalculerMaximum()
@@ -98,7 +105,17 @@ namespace GestionDepenses.Services
                 return 0;
             }
 
-            return Depenses.Select(d => d.Montant).Max();
+            double maximum = Depenses[0].Montant;
+
+            foreach (var depense in Depenses)
+            {
+                if (depense.Montant > maximum)
+                {
+                    maximum = depense.Montant;
+                }
+            }
+
+            return maximum;
         }
 
         public int NombreDepenses()
@@ -108,10 +125,17 @@ namespace GestionDepenses.Services
 
         public double CalculerTotalCategorie(CategorieDepenses categorie)
         {
-            return Depenses
-                .Where(d => d.Categorie == categorie)
-                .Select(d => d.Montant)
-                .Sum();
+            double total = 0;
+
+            var resultat = Depenses
+                .Where(d => d.Categorie == categorie);
+
+            foreach (var depense in resultat)
+            {
+                total += depense.Montant;
+            }
+
+            return total;
         }
 
         public List<Depense> FiltrerParPeriode(DateTime debut, DateTime fin)
