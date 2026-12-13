@@ -87,6 +87,7 @@ namespace GestionDepenses
                 Console.WriteLine("9. Filtrer par montant");
                 Console.WriteLine("10. Sauvegarder les données");
                 Console.WriteLine("11. Quitter l'application");
+                Console.WriteLine("12. Définir le budget maximal");
                 Console.Write("Choix : ");
 
                 try
@@ -283,6 +284,22 @@ namespace GestionDepenses
                         case 11:
                             SauvegarderDonnees(utilisateur, gestionnaire);
                             Console.WriteLine("Au revoir !");
+                            break;
+
+                        case 12:
+                            Console.Write("Nouveau budget maximal : ");
+                            double nouveauBudget = double.Parse(Console.ReadLine() ?? "");
+
+                            if (!double.IsFinite(nouveauBudget) || nouveauBudget <= 0)
+                            {
+                                throw new ArgumentException("Le budget doit être positif et fini.");
+                            }
+
+                            gestionnaire.BudgetMaximum = nouveauBudget;
+
+                            Console.WriteLine("Budget modifié avec succès.");
+
+                            gestionnaire.VerifierBudget();
                             break;
 
                         default:
