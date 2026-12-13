@@ -1,7 +1,10 @@
 ﻿using System;
+using System.IO;
+using System.Text.Json;
 using GestionDepenses.Models;
 using GestionDepenses.Services;
 using GestionDepenses.Events;
+using GestionDepenses.Persistence;
 
 namespace GestionDepenses
 {
@@ -51,7 +54,8 @@ namespace GestionDepenses
                 Console.WriteLine("7. Afficher le rapport général");
                 Console.WriteLine("8. Filtrer par période");
                 Console.WriteLine("9. Filtrer par montant");
-                Console.WriteLine("10. Quitter l'application");
+                Console.WriteLine("10. Sauvegarder les données");
+                Console.WriteLine("11. Quitter l'application");
                 Console.Write("Choix : ");
 
                 choix = int.Parse(Console.ReadLine());
@@ -182,6 +186,11 @@ namespace GestionDepenses
                         break;
 
                     case 10:
+                        SauvegarderDonnees(utilisateur, gestionnaire);
+                        break;
+
+                    case 11:
+                        SauvegarderDonnees(utilisateur, gestionnaire);
                         Console.WriteLine("Au revoir !");
                         break;
 
@@ -190,7 +199,7 @@ namespace GestionDepenses
                         break;
                 }
 
-            } while (choix != 10);
+            } while (choix != 11);
         }
 
         static void AfficherAlerteBudget(object? sender, BudgetDepasseEventArgs e)
@@ -199,6 +208,27 @@ namespace GestionDepenses
             Console.WriteLine($"Budget maximum : {e.BudgetMaximum} $");
             Console.WriteLine($"Total des dépenses : {e.TotalDepenses} $");
             Console.WriteLine($"Dépassement : {e.Depassement} $");
+        }
+
+        static void SauvegarderDonnees(Utilisateur utilisateur, GestionnaireDepenses gestionnaire)
+        {
+            DonneesApplication donneesApplication = new DonneesApplication();
+
+            donneesApplication.Utilisateur = utilisateur;
+            donneesApplication.Budget = gestionnaire.BudgetMaximum;
+            donneesApplication.Depenses = gestionnaire.Depenses;
+
+            string json = JsonSerializer.Serialize(
+                donneesApplication,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                }
+            );
+
+            File.WriteAllText("depenses.json", json);
+
+            Console.WriteLine("Données sauvegardées avec succès.");
         }
     }
 }
