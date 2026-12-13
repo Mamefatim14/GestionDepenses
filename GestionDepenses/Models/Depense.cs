@@ -1,14 +1,46 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace GestionDepenses.Models
 {
     public class Depense
     {
-        public double Montant { get; set; }
+        private double montant;
+
+        public double Montant
+        {
+            get { return montant; }
+            set
+            {
+                if (value <= 0)
+                {
+                    throw new ArgumentException("Le montant doit être positif.");
+                }
+
+                montant = value;
+            }
+        }
+
         public CategorieDepenses Categorie { get; set; }
+
         public DateTime Date { get; set; }
+
         public string Description { get; set; } = "";
+
+        public Depense()
+        {
+        }
+
+        public Depense(double montant, CategorieDepenses categorie, DateTime date, string description)
+        {
+            Montant = montant;
+            Categorie = categorie;
+            Date = date;
+            Description = description;
+        }
+
+        public override string ToString()
+        {
+            return $"Montant: {Montant}, Catégorie: {Categorie}, Date: {Date}, Description: {Description}";
+        }
     }
 }
