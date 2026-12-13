@@ -8,11 +8,31 @@ namespace GestionDepenses.Services
 {
     public class GestionnaireDepenses
     {
-        public List<Depense> Depenses { get; set; } = new List<Depense>();
+        public List<Depense> Depenses { get; private set; } = new List<Depense>();
 
-        public double BudgetMaximum { get; set; } = 2000;
+        private double budgetMaximum = 2000;
+
+        public double BudgetMaximum
+        {
+            get { return budgetMaximum; }
+            set
+            {
+                if (value <= 0)
+                {
+                    throw new ArgumentException("Le budget doit être positif.");
+                }
+
+                budgetMaximum = value;
+                VerifierBudget();
+            }
+        }
 
         public event EventHandler<BudgetDepasseEventArgs>? BudgetDepasse;
+
+        public void ChargerDepenses(List<Depense> depenses)
+        {
+            Depenses = depenses ?? new List<Depense>();
+        }
 
         public void AjouterDepense(Depense depense)
         {
@@ -22,76 +42,79 @@ namespace GestionDepenses.Services
 
         public void SupprimerDepense(int index)
         {
-            if (index >= 0 && index < Depenses.Count)
+            if (index < 0 || index >= Depenses.Count)
             {
-                Depenses.Remove(Depenses[index]);
+                throw new ArgumentException("Index invalide.");
             }
+
+            Depenses.RemoveAt(index);
         }
 
         public void ModifierDepense(int index, Depense nouvelleDepense)
         {
-            if (index >= 0 && index < Depenses.Count)
+            if (index < 0 || index >= Depenses.Count)
             {
-                Depenses[index] = nouvelleDepense;
-                VerifierBudget();
+                throw new ArgumentException("Index invalide.");
             }
+
+            Depenses[index] = nouvelleDepense;
+            VerifierBudget();
         }
 
         public void AfficherDepenses()
         {
-            Action<Depense> afficher = depense =>
-                Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
+            AfficherDepenses(Depenses);
+        }
 
-            foreach (var depense in Depenses)
+        public void AfficherDepenses(List<Depense> liste)
+        {
+            if (liste.Count == 0)
             {
-                afficher(depense);
+                Console.WriteLine("Aucune dépense.");
+                return;
             }
+
+            Action<Depense> afficher = depense =>
+                Console.WriteLine($"[{Depenses.IndexOf(depense)}] {depense}");
+
+            liste.ForEach(afficher);
+        }
+
+        public List<Depense> Filtrer(Func<Depense, bool> critere)
+        {
+            return Depenses
+                .Where(critere)
+                .OrderBy(d => d.Date)
+                .ToList();
         }
 
         public List<Depense> FiltrerDepenses(CategorieDepenses categorie)
         {
             Predicate<Depense> condition = d => d.Categorie == categorie;
 
-            List<Depense> resultat = new List<Depense>();
-
-            foreach (var depense in Depenses)
-            {
-                if (condition(depense))
-                {
-                    resultat.Add(depense);
-                }
-            }
-
-            return resultat;
+            return Depenses.FindAll(condition);
         }
 
         public List<Depense> RechercherDepenses(string description)
         {
-            List<Depense> resultat = new List<Depense>();
+            return Filtrer(d => d.Description.Contains(description, StringComparison.OrdinalIgnoreCase));
+        }
 
-            var recherche = Depenses
-                .Where(d => d.Description.StartsWith(description));
+        public List<Depense> FiltrerParPeriode(DateTime debut, DateTime fin)
+        {
+            return Filtrer(d => d.Date >= debut && d.Date <= fin);
+        }
 
-            foreach (var depense in recherche)
-            {
-                resultat.Add(depense);
-            }
-
-            return resultat;
+        public List<Depense> FiltrerParMontant(double minimum, double maximum)
+        {
+            return Filtrer(d => d.Montant >= minimum && d.Montant <= maximum);
         }
 
         public double CalculerTotal()
         {
             Func<Depense, double> obtenirMontant = d => d.Montant;
 
-            double total = 0;
-
-            foreach (var depense in Depenses)
-            {
-                total += obtenirMontant(depense);
-            }
-
-            return total;
+            return Depenses.Sum(obtenirMontant);
         }
 
         public double CalculerMoyenne()
@@ -101,7 +124,7 @@ namespace GestionDepenses.Services
                 return 0;
             }
 
-            return CalculerTotal() / Depenses.Count;
+            return Depenses.Average(d => d.Montant);
         }
 
         public double CalculerMaximum()
@@ -111,17 +134,7 @@ namespace GestionDepenses.Services
                 return 0;
             }
 
-            double maximum = Depenses[0].Montant;
-
-            foreach (var depense in Depenses)
-            {
-                if (depense.Montant > maximum)
-                {
-                    maximum = depense.Montant;
-                }
-            }
-
-            return maximum;
+            return Depenses.Max(d => d.Montant);
         }
 
         public int NombreDepenses()
@@ -131,57 +144,45 @@ namespace GestionDepenses.Services
 
         public double CalculerTotalCategorie(CategorieDepenses categorie)
         {
-            double total = 0;
-
-            var resultat = Depenses
-                .Where(d => d.Categorie == categorie);
-
-            foreach (var depense in resultat)
-            {
-                total += depense.Montant;
-            }
-
-            return total;
+            return Depenses
+                .Where(d => d.Categorie == categorie)
+                .Sum(d => d.Montant);
         }
 
-        public List<Depense> FiltrerParPeriode(DateTime debut, DateTime fin)
+        public Dictionary<CategorieDepenses, double> RepartitionParCategorie()
         {
-            List<Depense> resultat = new List<Depense>();
-
-            var recherche = Depenses
-                .Where(d => d.Date >= debut && d.Date <= fin);
-
-            foreach (var depense in recherche)
-            {
-                resultat.Add(depense);
-            }
-
-            return resultat;
+            return Enum.GetValues<CategorieDepenses>()
+                .ToDictionary(categorie => categorie, categorie => CalculerTotalCategorie(categorie));
         }
 
-        public List<Depense> FiltrerParMontant(double minimum, double maximum)
+        public void AfficherRapport(Utilisateur utilisateur)
         {
-            List<Depense> resultat = new List<Depense>();
+            Console.WriteLine("=========================================");
+            Console.WriteLine("Rapport général des dépenses");
+            Console.WriteLine("=========================================");
+            Console.WriteLine($"Utilisateur : {utilisateur.Prenom} {utilisateur.Nom}");
+            Console.WriteLine($"Budget maximum : {BudgetMaximum} $");
+            Console.WriteLine($"Nombre de dépenses : {NombreDepenses()}");
+            Console.WriteLine($"Total des dépenses : {CalculerTotal()} $");
+            Console.WriteLine($"Moyenne des dépenses : {CalculerMoyenne():F2} $");
+            Console.WriteLine($"Dépense maximale : {CalculerMaximum()} $");
+            Console.WriteLine("Répartition par catégorie :");
 
-            var recherche = Depenses
-                .Where(d => d.Montant >= minimum && d.Montant <= maximum);
+            RepartitionParCategorie()
+                .ToList()
+                .ForEach(ligne => Console.WriteLine($"{ligne.Key} : {ligne.Value} $"));
 
-            foreach (var depense in recherche)
-            {
-                resultat.Add(depense);
-            }
-
-            return resultat;
+            Console.WriteLine($"Budget restant : {BudgetMaximum - CalculerTotal()} $");
+            Console.WriteLine("=========================================");
         }
 
-        public void VerifierBudget()
+        private void VerifierBudget()
         {
             double total = CalculerTotal();
 
             if (total > BudgetMaximum)
             {
-                BudgetDepasse?.Invoke(this,
-                    new BudgetDepasseEventArgs(BudgetMaximum, total));
+                BudgetDepasse?.Invoke(this, new BudgetDepasseEventArgs(BudgetMaximum, total));
             }
         }
     }
