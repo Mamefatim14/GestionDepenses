@@ -38,8 +38,8 @@ namespace GestionDepenses
                 }
                 else
                 {
-                    gestionnaire.AjouterDepense(new Depense(50.0, CategorieDepenses.Alimentation, new DateTime(2026, 12, 1), "Achat de nourriture"));
-                    gestionnaire.AjouterDepense(new Depense(100.0, CategorieDepenses.Logement, new DateTime(2026, 12, 1), "Loyer du mois"));
+                    gestionnaire.AjouterDepense(new Depense(50.0, CategorieDepenses.Alimentation, new DateOnly(2026, 12, 1), "Achat de nourriture"));
+                    gestionnaire.AjouterDepense(new Depense(100.0, CategorieDepenses.Logement, new DateOnly(2026, 12, 1), "Loyer du mois"));
                 }
             }
             catch (Exception e)
@@ -88,7 +88,7 @@ namespace GestionDepenses
 
                             CategorieDepenses categorieAjout = LireCategorie("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
 
-                            DateTime date = LireDate("Date de la dépense :");
+                            DateOnly date = LireDate("Date de la dépense :");
 
                             Console.Write("Description : ");
                             string descriptionAjout = Console.ReadLine() ?? "";
@@ -112,7 +112,7 @@ namespace GestionDepenses
 
                             CategorieDepenses categorieModification = LireCategorie("Nouvelle catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
 
-                            DateTime nouvelleDate = LireDate("Nouvelle date :");
+                            DateOnly nouvelleDate = LireDate("Nouvelle date :");
 
                             Console.Write("Nouvelle description : ");
                             string nouvelleDescription = Console.ReadLine() ?? "";
@@ -151,8 +151,8 @@ namespace GestionDepenses
                             break;
 
                         case 8:
-                            DateTime debut = LireDate("Date de début :");
-                            DateTime fin = LireDate("Date de fin :");
+                            DateOnly debut = LireDate("Date de début :");
+                            DateOnly fin = LireDate("Date de fin :");
 
                             if (debut > fin)
                             {
@@ -229,7 +229,7 @@ namespace GestionDepenses
             return (CategorieDepenses)categorie;
         }
 
-        static DateTime LireDate(string message)
+        static DateOnly LireDate(string message)
         {
             Console.WriteLine(message);
 
@@ -244,7 +244,7 @@ namespace GestionDepenses
 
             try
             {
-                return new DateTime(annee, mois, jour);
+                return new DateOnly(annee, mois, jour);
             }
             catch (Exception)
             {

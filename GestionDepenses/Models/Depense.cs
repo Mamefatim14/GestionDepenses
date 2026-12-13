@@ -22,7 +22,7 @@ namespace GestionDepenses.Models
 
         public CategorieDepenses Categorie { get; set; }
 
-        public DateTime Date { get; set; }
+        public DateOnly Date { get; set; }
 
         public string Description { get; set; } = "";
 
@@ -30,7 +30,7 @@ namespace GestionDepenses.Models
         {
         }
 
-        public Depense(double montant, CategorieDepenses categorie, DateTime date, string description)
+        public Depense(double montant, CategorieDepenses categorie, DateOnly date, string description)
         {
             Montant = montant;
             Categorie = categorie;

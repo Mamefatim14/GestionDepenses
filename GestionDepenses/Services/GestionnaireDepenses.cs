@@ -100,10 +100,10 @@ namespace GestionDepenses.Services
 
         public List<Depense> RechercherDepenses(string description)
         {
-            return Filtrer(d => d.Description.ToUpper().Contains(description.ToUpper()));
+            return Filtrer(d => d.Description.ToUpper().StartsWith(description.ToUpper()));
         }
 
-        public List<Depense> FiltrerParPeriode(DateTime debut, DateTime fin)
+        public List<Depense> FiltrerParPeriode(DateOnly debut, DateOnly fin)
         {
             return Filtrer(d => d.Date >= debut && d.Date <= fin);
         }
