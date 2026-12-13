@@ -9,61 +9,61 @@
     {
       "Montant": 310,
       "Categorie": 0,
-      "Date": "2026-12-01T10:00:00",
+      "Date": "2026-12-01T00:00:00",
       "Description": "Épicerie du mois"
     },
     {
       "Montant": 980,
       "Categorie": 1,
-      "Date": "2026-12-01T09:00:00",
+      "Date": "2026-12-01T00:00:00",
       "Description": "Loyer du mois"
     },
     {
       "Montant": 156,
       "Categorie": 2,
-      "Date": "2026-12-02T08:00:00",
+      "Date": "2026-12-02T00:00:00",
       "Description": "Carte de transport"
     },
     {
       "Montant": 45,
       "Categorie": 3,
-      "Date": "2026-12-05T19:30:00",
+      "Date": "2026-12-05T00:00:00",
       "Description": "Cinéma"
     },
     {
       "Montant": 85,
       "Categorie": 1,
-      "Date": "2026-12-06T12:00:00",
+      "Date": "2026-12-06T00:00:00",
       "Description": "Facture d'électricité"
     },
     {
       "Montant": 62.5,
       "Categorie": 0,
-      "Date": "2026-12-07T13:00:00",
+      "Date": "2026-12-07T00:00:00",
       "Description": "Restaurant"
     },
     {
       "Montant": 120,
       "Categorie": 4,
-      "Date": "2026-12-08T15:00:00",
+      "Date": "2026-12-08T00:00:00",
       "Description": "Fournitures scolaires"
     },
     {
       "Montant": 35,
       "Categorie": 2,
-      "Date": "2026-12-09T18:00:00",
+      "Date": "2026-12-09T00:00:00",
       "Description": "Taxi"
     },
     {
       "Montant": 90,
       "Categorie": 3,
-      "Date": "2026-12-10T20:00:00",
+      "Date": "2026-12-10T00:00:00",
       "Description": "Concert"
     },
     {
       "Montant": 75,
       "Categorie": 0,
-      "Date": "2026-12-11T11:00:00",
+      "Date": "2026-12-11T00:00:00",
       "Description": "Marché"
     }
   ]

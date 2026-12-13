@@ -40,7 +40,7 @@ namespace GestionDepenses.Models
 
         public override string ToString()
         {
-            return $"Montant: {Montant}, Catégorie: {Categorie}, Date: {Date}, Description: {Description}";
+            return $"Montant: {Montant}, Catégorie: {Categorie}, Date: {Date.ToString("yyyy-MM-dd")}, Description: {Description}";
         }
     }
 }

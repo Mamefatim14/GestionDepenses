@@ -11,8 +11,6 @@ namespace GestionDepenses
     {
         static void Main(string[] args)
         {
-            Console.OutputEncoding = System.Text.Encoding.UTF8;
-
             Utilisateur utilisateur = new Utilisateur("Dione", "Fatou", "fatou.dione@example.com");
             GestionnaireDepenses gestionnaire = new GestionnaireDepenses();
 
@@ -40,8 +38,8 @@ namespace GestionDepenses
                 }
                 else
                 {
-                    gestionnaire.AjouterDepense(new Depense(50.0, CategorieDepenses.Alimentation, DateTime.Now, "Achat de nourriture"));
-                    gestionnaire.AjouterDepense(new Depense(100.0, CategorieDepenses.Logement, DateTime.Now, "Loyer du mois"));
+                    gestionnaire.AjouterDepense(new Depense(50.0, CategorieDepenses.Alimentation, new DateTime(2026, 12, 1), "Achat de nourriture"));
+                    gestionnaire.AjouterDepense(new Depense(100.0, CategorieDepenses.Logement, new DateTime(2026, 12, 1), "Loyer du mois"));
                 }
             }
             catch (Exception e)
@@ -90,8 +88,7 @@ namespace GestionDepenses
 
                             CategorieDepenses categorieAjout = LireCategorie("Catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
 
-                            Console.Write("Date de la dépense (AAAA-MM-JJ) : ");
-                            DateTime date = DateTime.Parse(Console.ReadLine() ?? "");
+                            DateTime date = LireDate("Date de la dépense :");
 
                             Console.Write("Description : ");
                             string descriptionAjout = Console.ReadLine() ?? "";
@@ -115,8 +112,7 @@ namespace GestionDepenses
 
                             CategorieDepenses categorieModification = LireCategorie("Nouvelle catégorie (0: Alimentation, 1: Logement, 2: Transport, 3: Loisirs, 4: Autre) : ");
 
-                            Console.Write("Nouvelle date (AAAA-MM-JJ) : ");
-                            DateTime nouvelleDate = DateTime.Parse(Console.ReadLine() ?? "");
+                            DateTime nouvelleDate = LireDate("Nouvelle date :");
 
                             Console.Write("Nouvelle description : ");
                             string nouvelleDescription = Console.ReadLine() ?? "";
@@ -155,19 +151,13 @@ namespace GestionDepenses
                             break;
 
                         case 8:
-                            Console.Write("Date de début (AAAA-MM-JJ) : ");
-                            DateTime debut = DateTime.Parse(Console.ReadLine() ?? "");
+                            DateTime debut = LireDate("Date de début :");
+                            DateTime fin = LireDate("Date de fin :");
 
-                            Console.Write("Date de fin (AAAA-MM-JJ) : ");
-                            DateTime fin = DateTime.Parse(Console.ReadLine() ?? "");
-
-                            if (debut.Date > fin.Date)
+                            if (debut > fin)
                             {
                                 throw new ArgumentException("La date de début doit précéder la date de fin.");
                             }
-
-                            debut = debut.Date;
-                            fin = fin.Date.AddDays(1).AddTicks(-1);
 
                             gestionnaire.AfficherDepenses(gestionnaire.FiltrerParPeriode(debut, fin));
                             break;
@@ -231,12 +221,35 @@ namespace GestionDepenses
 
             int categorie = int.Parse(Console.ReadLine() ?? "");
 
-            if (!Enum.IsDefined(typeof(CategorieDepenses), categorie))
+            if (categorie < 0 || categorie > 4)
             {
                 throw new ArgumentException("Catégorie invalide.");
             }
 
             return (CategorieDepenses)categorie;
+        }
+
+        static DateTime LireDate(string message)
+        {
+            Console.WriteLine(message);
+
+            Console.Write("Année : ");
+            int annee = int.Parse(Console.ReadLine() ?? "");
+
+            Console.Write("Mois : ");
+            int mois = int.Parse(Console.ReadLine() ?? "");
+
+            Console.Write("Jour : ");
+            int jour = int.Parse(Console.ReadLine() ?? "");
+
+            try
+            {
+                return new DateTime(annee, mois, jour);
+            }
+            catch (Exception)
+            {
+                throw new ArgumentException("Date invalide.");
+            }
         }
 
         static void SauvegarderDonnees(Utilisateur utilisateur, GestionnaireDepenses gestionnaire)

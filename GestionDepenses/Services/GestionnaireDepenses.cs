@@ -47,7 +47,7 @@ namespace GestionDepenses.Services
                 throw new ArgumentException("Index invalide.");
             }
 
-            Depenses.RemoveAt(index);
+            Depenses.Remove(Depenses[index]);
         }
 
         public void ModifierDepense(int index, Depense nouvelleDepense)
@@ -71,13 +71,14 @@ namespace GestionDepenses.Services
             if (liste.Count == 0)
             {
                 Console.WriteLine("Aucune dépense.");
-                return;
             }
+            else
+            {
+                Action<Depense> afficher = depense =>
+                    Console.WriteLine($"[{Depenses.IndexOf(depense)}] {depense}");
 
-            Action<Depense> afficher = depense =>
-                Console.WriteLine($"[{Depenses.IndexOf(depense)}] {depense}");
-
-            liste.ForEach(afficher);
+                liste.ForEach(afficher);
+            }
         }
 
         public List<Depense> Filtrer(Func<Depense, bool> critere)
@@ -92,12 +93,14 @@ namespace GestionDepenses.Services
         {
             Predicate<Depense> condition = d => d.Categorie == categorie;
 
-            return Depenses.FindAll(condition);
+            return Depenses
+                .Where(d => condition(d))
+                .ToList();
         }
 
         public List<Depense> RechercherDepenses(string description)
         {
-            return Filtrer(d => d.Description.Contains(description, StringComparison.OrdinalIgnoreCase));
+            return Filtrer(d => d.Description.ToUpper().Contains(description.ToUpper()));
         }
 
         public List<Depense> FiltrerParPeriode(DateTime debut, DateTime fin)
@@ -151,8 +154,20 @@ namespace GestionDepenses.Services
 
         public Dictionary<CategorieDepenses, double> RepartitionParCategorie()
         {
-            return Enum.GetValues<CategorieDepenses>()
-                .ToDictionary(categorie => categorie, categorie => CalculerTotalCategorie(categorie));
+            Dictionary<CategorieDepenses, double> repartition = new Dictionary<CategorieDepenses, double>();
+
+            List<CategorieDepenses> categories = new List<CategorieDepenses>
+            {
+                CategorieDepenses.Alimentation,
+                CategorieDepenses.Logement,
+                CategorieDepenses.Transport,
+                CategorieDepenses.Loisirs,
+                CategorieDepenses.Autre
+            };
+
+            categories.ForEach(categorie => repartition.Add(categorie, CalculerTotalCategorie(categorie)));
+
+            return repartition;
         }
 
         public void AfficherRapport(Utilisateur utilisateur)
@@ -164,13 +179,14 @@ namespace GestionDepenses.Services
             Console.WriteLine($"Budget maximum : {BudgetMaximum} $");
             Console.WriteLine($"Nombre de dépenses : {NombreDepenses()}");
             Console.WriteLine($"Total des dépenses : {CalculerTotal()} $");
-            Console.WriteLine($"Moyenne des dépenses : {CalculerMoyenne():F2} $");
+            Console.WriteLine($"Moyenne des dépenses : {CalculerMoyenne()} $");
             Console.WriteLine($"Dépense maximale : {CalculerMaximum()} $");
             Console.WriteLine("Répartition par catégorie :");
 
-            RepartitionParCategorie()
-                .ToList()
-                .ForEach(ligne => Console.WriteLine($"{ligne.Key} : {ligne.Value} $"));
+            foreach (var ligne in RepartitionParCategorie())
+            {
+                Console.WriteLine($"{ligne.Key} : {ligne.Value} $");
+            }
 
             Console.WriteLine($"Budget restant : {BudgetMaximum - CalculerTotal()} $");
             Console.WriteLine("=========================================");
