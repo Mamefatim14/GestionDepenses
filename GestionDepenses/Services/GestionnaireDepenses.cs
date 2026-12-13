@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Linq;
 using GestionDepenses.Models;
 using GestionDepenses.Events;
@@ -25,7 +24,7 @@ namespace GestionDepenses.Services
         {
             if (index >= 0 && index < Depenses.Count)
             {
-                Depenses.RemoveAt(index);
+                Depenses.Remove(Depenses[index]);
             }
         }
 
@@ -43,14 +42,27 @@ namespace GestionDepenses.Services
             Action<Depense> afficher = depense =>
                 Console.WriteLine($"Montant: {depense.Montant}, Catégorie: {depense.Categorie}, Date: {depense.Date}, Description: {depense.Description}");
 
-            Depenses.ForEach(afficher);
+            foreach (var depense in Depenses)
+            {
+                afficher(depense);
+            }
         }
 
         public List<Depense> FiltrerDepenses(CategorieDepenses categorie)
         {
             Predicate<Depense> condition = d => d.Categorie == categorie;
 
-            return Depenses.FindAll(condition);
+            List<Depense> resultat = new List<Depense>();
+
+            foreach (var depense in Depenses)
+            {
+                if (condition(depense))
+                {
+                    resultat.Add(depense);
+                }
+            }
+
+            return resultat;
         }
 
         public List<Depense> RechercherDepenses(string description)
